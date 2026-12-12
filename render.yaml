@@ -5,6 +5,8 @@ services:
     plan: free
     healthCheckPath: /login
     envVars:
+      - key: APP_NAME
+        value: 勤怠管理
       - key: APP_ENV
         value: production
       - key: APP_DEBUG

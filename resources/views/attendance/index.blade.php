@@ -28,14 +28,6 @@
                     @endif
                 </p>
 
-                <div class="mb-4 space-x-4 text-sm">
-                    <a href="{{ route('attendance.records') }}" class="text-indigo-600 hover:underline">勤怠の追加・修正</a>
-                    <a href="{{ route('attendance.monthly') }}" class="text-indigo-600 hover:underline">月次給与(PDF)</a>
-                    @if (auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.users.index') }}" class="text-indigo-600 hover:underline">ユーザー管理</a>
-                    @endif
-                </div>
-
                 <div class="flex gap-4">
                     <form method="POST" action="{{ route('attendance.clock-in') }}">
                         @csrf

@@ -1,6 +1,17 @@
-{{-- 勤怠管理のロゴ: 時計(丸い文字盤と針)。色は呼び出し側の text-◯◯ に従う --}}
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="勤怠管理" {{ $attributes }}>
-    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="5"/>
-    <path d="M32 17v16l10 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/>
-</svg>
+{{-- ロゴ代わりのリアルタイム・デジタル時計(ブラウザの時刻を1秒ごとに更新)。呼び出し側のサイズ指定は使わない --}}
+<span
+    x-data="{
+        now: new Date(),
+        days: ['日', '月', '火', '水', '木', '金', '土'],
+        pad(n) { return String(n).padStart(2, '0'); },
+        get time() { return this.pad(this.now.getHours()) + ':' + this.pad(this.now.getMinutes()) + ':' + this.pad(this.now.getSeconds()); },
+        get date() { return (this.now.getMonth() + 1) + '/' + this.now.getDate() + '(' + this.days[this.now.getDay()] + ')'; },
+        init() { setInterval(() => { this.now = new Date(); }, 1000); }
+    }"
+    role="timer"
+    aria-label="現在の時刻"
+    class="inline-flex flex-col items-center rounded-md bg-gray-900 px-3 py-1 font-mono leading-tight text-emerald-400 shadow-inner"
+>
+    <span class="text-[11px] tracking-wider text-emerald-300/70" x-text="date">--/--</span>
+    <span class="text-xl font-semibold tabular-nums tracking-widest" x-text="time">--:--:--</span>
+</span>

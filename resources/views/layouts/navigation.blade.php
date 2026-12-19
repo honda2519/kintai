@@ -1,3 +1,8 @@
+@if (config('demo.enabled') && \App\Support\DemoData::isDemoUser(Auth::user()))
+    <div class="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+        デモ用アカウントでログイン中です。操作内容は、ログアウトすると元に戻ります。
+    </div>
+@endif
 <nav class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">

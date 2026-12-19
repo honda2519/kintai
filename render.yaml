@@ -13,6 +13,16 @@ services:
         value: "false"
       - key: APP_TIMEZONE
         value: Asia/Tokyo
+      - key: APP_LOCALE
+        value: ja
+      - key: APP_FALLBACK_LOCALE
+        value: ja
+      - key: APP_FAKER_LOCALE
+        value: ja_JP
+      - key: DEMO_SEED
+        value: "true"
+      - key: DEMO_MODE
+        value: "true"
       - key: DB_CONNECTION
         value: sqlite
       - key: DB_DATABASE

@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminPayrollController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\MonthlyReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureAdmin;
@@ -13,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 });
+
+// デモモード(DEMO_MODE=true)のときだけ使えるデモアカウントのログイン
+Route::post('/demo-login', [DemoLoginController::class, 'store'])
+    ->middleware(['guest', 'throttle:10,1'])
+    ->name('demo.login');
 
 // 登録完了画面(登録後は自動ログインせず、ログインボタンを出す)
 Route::get('/register/complete', function () {

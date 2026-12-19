@@ -1,59 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 勤怠管理
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+打刻から給与明細(PDF保存)までを一通り扱える、Laravel 製の勤怠管理アプリです。
+日本の労働慣行(残業・深夜・法定休日の割増、祝日、給与の締め日)を、ルールとして実装することを目標に作りました。
 
-## About Laravel
+- デモ: https://kintai-m7w5.onrender.com
+  (無料のサーバーのため、最初のアクセスは起動に1分ほどかかります。再起動のたびにデータは初期状態に戻ります)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<!--
+スクリーンショットを docs/screenshots/ に置いたら、この囲みを外してください。
+![打刻画面](docs/screenshots/punch.png)
+![月次給与](docs/screenshots/monthly.png)
+![ユーザー管理](docs/screenshots/admin.png)
+-->
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 主な機能
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**従業員**
+- 出勤・退勤の打刻(休憩は勤務時間から自動で控除: 6時間超で45分、8時間超で60分)
+- 打刻忘れ用の、勤怠の手入力・修正・削除(日をまたぐ夜勤にも対応)
+- 月次給与の表示と、ブラウザの印刷機能による PDF 保存
+- 土日祝は赤、16時〜翌朝7時の出勤は青で、行を色分け
 
-## Learning Laravel
+**管理者**
+- ユーザーの追加・時給と権限の変更・削除(削除は管理者自身のパスワードが必要)
+- 時給の変更を、指定した日以降の過去の記録にも反映
+- 給与の締め日(末日、または1〜28日)の設定
+- 土日祝・夜間出勤の時給の加算額(全員共通)の設定
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 給与計算のルール
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| 区分 | 割増率 |
+|---|---|
+| 残業(1日8時間超) | 1.25 |
+| 深夜(22時〜翌5時) | 1.25 |
+| 深夜の残業 | 1.50 |
+| 法定休日(日曜) | 1.35 |
+| 法定休日の深夜 | 1.60 |
 
-## Laravel Sponsors
+- 土日祝、または16時〜翌朝7時に出勤した日は、時給に管理者が設定した金額を**加算**します。両方に当てはまっても加算は1回です。
+- 割増は、加算後の時給にかかります。
+- 時給は勤怠ごとに記録します。あとで時給を変えても、過去の賃金は変わりません(変更を過去にも反映したいときだけ、開始日を指定します)。
+- 祝日は、春分・秋分の日の計算、振替休日、国民の休日を含めて、アプリ内で判定します。
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 使っている技術
 
-### Premium Partners
+- PHP 8.3 / Laravel 12 / Laravel Breeze(Blade + Tailwind CSS + Alpine.js)
+- SQLite
+- PHPUnit(機能テストと単体テスト)
+- Docker / Render(デモの公開)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 作りで工夫した点
 
-## Contributing
+- 賃金の計算は `app/Services/WorkTimeCalculator.php` に集約し、画面や保存の処理から切り離しました。計算の単体テストを用意しています。
+- 勤怠を保存するたびに、モデルが賃金を再計算するので、手入力・修正・時給の一括変更のどれでも、金額がずれません。
+- 管理者の機能は、ミドルウェア(`EnsureAdmin`)でまとめて保護し、一般ユーザーのアクセスはテストで 403 になることを確認しています。
+- 一般ユーザーは、自分の記録だけを操作できます(他人の記録は 404)。
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## セットアップ
 
-## Code of Conduct
+```bash
+git clone <このリポジトリ>
+cd kintai
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`.env` には、次の値を設定してください。
 
-## Security Vulnerabilities
+```
+APP_NAME=勤怠管理
+APP_TIMEZONE=Asia/Tokyo
+APP_LOCALE=ja
+APP_FALLBACK_LOCALE=ja
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+ダミーデータ(スタッフ4人と約2か月分の勤怠)を入れるには、次を実行します。
 
-## License
+```bash
+php artisan db:seed --class=DemoSeeder
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| 名前 | 権限 | 備考 |
+|---|---|---|
+| admin | 管理者 | パスワードは `demo-pass-1234`(管理者がいない場合のみ作成) |
+| 佐藤 花子 | 一般 | 平日の日勤 |
+| 鈴木 一郎 | 一般 | 夕方からの勤務 |
+| 高橋 美咲 | 一般 | 夜勤 |
+| 田中 健太 | 一般 | 土日祝が中心のパート |
+
+パスワードは、一般ユーザーも `demo-pass-1234` です。ダミーデータ用なので、本番では使わないでください。
+ログインは、メールアドレスではなく**名前**で行います。
+
+## テスト
+
+```bash
+php artisan test
+```
+
+## 既知の制限
+
+- 週40時間・月60時間を超えた分の割増には、対応していません。
+- 22時〜翌5時だけの勤務では、休憩の自動控除が働きません。
+- 祝日は、勤務日(出勤した日)の日付で判定します。
+- 新規登録(`/register`)は、誰でも開けます。実際の運用では、承認制などの対策が必要です。
+- 実際の給与計算に使う場合は、社会保険労務士などの専門家に確認してください。

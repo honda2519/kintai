@@ -14,4 +14,9 @@ fi
 php artisan migrate --force
 php artisan kintai:create-demo-admin
 
+# DEMO_SEED=true のとき、デモ用のダミーデータ(ユーザー6人・約70日分の勤怠)を入れる
+if [ "$DEMO_SEED" = "true" ]; then
+    php artisan db:seed --class=DemoSeeder --force
+fi
+
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-10000}"
